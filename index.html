@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ember &amp; Oak — Premium Burger House</title>
+  <meta name="description" content="Ember & Oak is a premium burger house serving flame-grilled, dry-aged beef burgers in a warm, modern setting. View our menu, read reviews, and book your table." />
+
+  <!-- Open Graph / social preview -->
+  <meta property="og:title" content="Ember & Oak — Premium Burger House" />
+  <meta property="og:description" content="Flame-grilled, dry-aged beef burgers in a warm, modern setting. Book your table tonight." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1200&q=80" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg:            #0e0d0c;
+      --bg-soft:       #16140f;
+      --bg-card:       #1c1916;
+      --bg-card-hi:    #241f1a;
+      --line:          #2c2722;
+      --text:          #f3ece3;
+      --text-dim:      #b6a89a;
+      --text-faint:    #7d7166;
+      --accent:        #ff7a18;
+      --accent-2:      #ffae42;
+      --accent-soft:   rgba(255, 122, 24, 0.12);
+      --shadow:        0 24px 60px rgba(0,0,0,0.55);
+      --radius:        16px;
+      --maxw:          1180px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3 { font-family: 'Playfair Display', Georgia, serif; line-height: 1.12; font-weight: 700; }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    .container { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .section { padding: 110px 0; }
+    .section-head { max-width: 640px; margin: 0 auto 64px; text-align: center; }
+    .section-head h2 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 16px; }
+    .section-head p { color: var(--text-dim); font-size: 1.05rem; }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-weight: 600; font-size: 0.98rem;
+      padding: 15px 30px; border-radius: 50px; cursor: pointer;
+      border: none; transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #1a1206;
+      box-shadow: 0 12px 30px rgba(255, 122, 24, 0.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 18px 40px rgba(255,122,24,0.45); }
+    .btn-ghost { background: transparent; color: var(--text); border: 1.5px solid var(--line); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent-2); }
+
+    /* ---------- Nav ---------- */
+    header.nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      transition: background .35s ease, backdrop-filter .35s ease, border-color .35s ease;
+      border-bottom: 1px solid transparent;
+    }
+    header.nav.scrolled {
+      background: rgba(14,13,12,0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+    .logo { font-family: 'Playfair Display', serif; font-size: 1.45rem; font-weight: 800; letter-spacing: 0.5px; }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 34px; align-items: center; }
+    .nav-links a { font-size: 0.94rem; color: var(--text-dim); font-weight: 500; transition: color .2s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta { display: flex; align-items: center; gap: 18px; }
+    .menu-toggle { display: none; background: none; border: none; color: var(--text); cursor: pointer; }
+
+    /* ---------- Hero ---------- */
+    .hero { position: relative; min-height: 100vh; display: flex; align-items: center; }
+    .hero-bg { position: absolute; inset: 0; z-index: -2; }
+    .hero-bg img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-bg::after {
+      content: ""; position: absolute; inset: 0;
+      background:
+        linear-gradient(90deg, rgba(10,9,8,0.92) 0%, rgba(10,9,8,0.72) 45%, rgba(10,9,8,0.35) 100%),
+        linear-gradient(0deg, rgba(10,9,8,0.95) 0%, rgba(10,9,8,0) 55%);
+    }
+    .hero-content { max-width: 660px; padding: 120px 0 80px; }
+    .hero h1 { font-size: clamp(2.7rem, 6.2vw, 5rem); font-weight: 800; margin-bottom: 22px; }
+    .hero h1 .glow { color: var(--accent); }
+    .hero p { font-size: 1.18rem; color: var(--text-dim); max-width: 520px; margin-bottom: 38px; }
+    .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+    .hero-meta { display: flex; gap: 36px; margin-top: 56px; flex-wrap: wrap; }
+    .hero-meta .stat .num { font-family: 'Playfair Display', serif; font-size: 1.9rem; color: var(--text); font-weight: 700; }
+    .hero-meta .stat .label { font-size: 0.82rem; color: var(--text-faint); letter-spacing: .05em; text-transform: uppercase; }
+
+    /* ---------- About ---------- */
+    .about-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 70px; align-items: center; }
+    .about-imgs { position: relative; }
+    .about-imgs img { border-radius: var(--radius); box-shadow: var(--shadow); width: 100%; height: 460px; object-fit: cover; }
+    .about-imgs .badge {
+      position: absolute; bottom: -26px; left: -26px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #1a1206; border-radius: 14px; padding: 20px 26px; box-shadow: var(--shadow);
+      font-family: 'Playfair Display', serif; line-height: 1.1;
+    }
+    .about-imgs .badge b { font-size: 2rem; display: block; }
+    .about-imgs .badge small { font-size: 0.8rem; font-family: 'Inter', sans-serif; font-weight: 600; }
+    .about-text h2 { font-size: clamp(2rem, 4vw, 2.9rem); margin-bottom: 22px; }
+    .about-text p { color: var(--text-dim); margin-bottom: 18px; font-size: 1.05rem; }
+    .about-features { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 30px; }
+    .feature { display: flex; gap: 14px; align-items: flex-start; }
+    .feature .ic { flex: none; width: 42px; height: 42px; border-radius: 12px; background: var(--accent-soft);
+      display: grid; place-items: center; font-size: 1.2rem; }
+    .feature h4 { font-family: 'Inter', sans-serif; font-size: 0.98rem; margin-bottom: 2px; }
+    .feature p { font-size: 0.88rem; color: var(--text-faint); margin: 0; }
+
+    /* ---------- Menu ---------- */
+    .menu { background: var(--bg-soft); }
+    .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .dish {
+      background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius);
+      overflow: hidden; transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+    }
+    .dish:hover { transform: translateY(-6px); border-color: rgba(255,122,24,0.45); box-shadow: var(--shadow); }
+    .dish-img { height: 210px; overflow: hidden; position: relative; }
+    .dish-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+    .dish:hover .dish-img img { transform: scale(1.07); }
+    .dish-tag {
+      position: absolute; top: 14px; left: 14px; background: rgba(14,13,12,0.78); backdrop-filter: blur(6px);
+      color: var(--accent-2); font-size: 0.72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+      padding: 6px 12px; border-radius: 50px;
+    }
+    .dish-body { padding: 24px; }
+    .dish-body .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+    .dish-body h3 { font-size: 1.32rem; }
+    .dish-body .price { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--accent); font-weight: 700; white-space: nowrap; }
+    .dish-body p { color: var(--text-dim); font-size: 0.92rem; }
+    .menu-note { text-align: center; margin-top: 54px; color: var(--text-faint); }
+
+    /* ---------- Reviews ---------- */
+    .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+    .review {
+      background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 32px; display: flex; flex-direction: column; gap: 18px;
+    }
+    .stars { color: var(--accent-2); letter-spacing: 3px; font-size: 1rem; }
+    .review p { color: var(--text-dim); font-size: 1rem; font-style: italic; flex: 1; }
+    .reviewer { display: flex; align-items: center; gap: 14px; }
+    .avatar { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; color: #1a1206; font-weight: 700; font-size: 1.05rem; }
+    .reviewer .who b { display: block; font-size: 0.96rem; font-weight: 600; }
+    .reviewer .who span { font-size: 0.82rem; color: var(--text-faint); }
+
+    /* ---------- Location ---------- */
+    .location { background: var(--bg-soft); }
+    .loc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 56px; align-items: stretch; }
+    .loc-info h2 { font-size: clamp(2rem, 4vw, 2.9rem); margin-bottom: 22px; }
+    .loc-list { list-style: none; display: flex; flex-direction: column; gap: 22px; margin: 30px 0 36px; }
+    .loc-list li { display: flex; gap: 16px; align-items: flex-start; }
+    .loc-list .ic { flex: none; width: 46px; height: 46px; border-radius: 12px; background: var(--accent-soft);
+      display: grid; place-items: center; font-size: 1.25rem; }
+    .loc-list b { display: block; font-size: 0.98rem; }
+    .loc-list span { color: var(--text-dim); font-size: 0.95rem; }
+    .map-wrap { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); min-height: 420px; box-shadow: var(--shadow); }
+    .map-wrap iframe { width: 100%; height: 100%; min-height: 420px; border: 0; filter: grayscale(0.3) contrast(1.05); }
+
+    /* ---------- Reservation CTA ---------- */
+    .reserve-cta { position: relative; padding: 120px 0; text-align: center; overflow: hidden; }
+    .reserve-cta .cta-bg { position: absolute; inset: 0; z-index: -2; }
+    .reserve-cta .cta-bg img { width: 100%; height: 100%; object-fit: cover; }
+    .reserve-cta .cta-bg::after { content:""; position:absolute; inset:0; background: rgba(10,9,8,0.82); }
+    .reserve-cta h2 { font-size: clamp(2.2rem, 5vw, 3.6rem); margin-bottom: 18px; }
+    .reserve-cta p { color: var(--text-dim); max-width: 540px; margin: 0 auto 36px; font-size: 1.1rem; }
+
+    /* ---------- Reservation Modal ---------- */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 100; background: rgba(6,5,4,0.78); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 24px;
+    }
+    .modal-overlay.open { display: flex; animation: fade .25s ease; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    .modal {
+      background: var(--bg-card); border: 1px solid var(--line); border-radius: 20px;
+      width: 100%; max-width: 480px; padding: 38px; box-shadow: var(--shadow); position: relative;
+      animation: pop .3s cubic-bezier(.2,.9,.3,1.2);
+    }
+    @keyframes pop { from { transform: translateY(18px) scale(.97); opacity:0; } to { transform: none; opacity:1; } }
+    .modal h3 { font-size: 1.8rem; margin-bottom: 6px; }
+    .modal .sub { color: var(--text-dim); font-size: 0.95rem; margin-bottom: 26px; }
+    .modal-close { position: absolute; top: 20px; right: 20px; background: none; border: none; color: var(--text-faint);
+      font-size: 1.5rem; cursor: pointer; line-height: 1; transition: color .2s; }
+    .modal-close:hover { color: var(--text); }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 0.82rem; color: var(--text-dim); margin-bottom: 7px; font-weight: 500; }
+    .field input, .field select {
+      width: 100%; padding: 13px 15px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+      color: var(--text); font-family: inherit; font-size: 0.95rem; transition: border-color .2s;
+    }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .modal .btn-primary { width: 100%; justify-content: center; margin-top: 8px; }
+    .modal-success { text-align: center; padding: 14px 0; }
+    .modal-success .check { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 50%;
+      background: var(--accent-soft); display: grid; place-items: center; font-size: 2rem; }
+
+    /* ---------- Footer ---------- */
+    footer.site { padding: 64px 0 40px; border-top: 1px solid var(--line); }
+    .foot-grid { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 30px; margin-bottom: 40px; }
+    .foot-brand { max-width: 320px; }
+    .foot-brand .logo { margin-bottom: 14px; display: inline-block; }
+    .foot-brand p { color: var(--text-faint); font-size: 0.92rem; }
+    .foot-col h5 { font-size: 0.82rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 16px; }
+    .foot-col a { display: block; color: var(--text-faint); font-size: 0.92rem; margin-bottom: 10px; transition: color .2s; }
+    .foot-col a:hover { color: var(--accent-2); }
+    .foot-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding-top: 26px; border-top: 1px solid var(--line); color: var(--text-faint); font-size: 0.85rem; }
+
+    /* ---------- Reveal animation ---------- */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 960px) {
+      .about-grid { grid-template-columns: 1fr; gap: 60px; }
+      .menu-grid { grid-template-columns: repeat(2, 1fr); }
+      .reviews-grid { grid-template-columns: 1fr; }
+      .loc-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .nav-links { display: none; }
+      .menu-toggle { display: block; }
+      .nav-links.show {
+        display: flex; flex-direction: column; position: absolute; top: 76px; left: 0; right: 0;
+        background: rgba(14,13,12,0.97); backdrop-filter: blur(14px); padding: 22px 24px; gap: 20px;
+        border-bottom: 1px solid var(--line);
+      }
+      .section { padding: 80px 0; }
+      .menu-grid { grid-template-columns: 1fr; }
+      .about-features { grid-template-columns: 1fr; }
+      .field-row { grid-template-columns: 1fr; }
+      .hero-meta { gap: 26px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAV ===== -->
+  <header class="nav" id="nav">
+    <div class="container nav-inner">
+      <a href="#home" class="logo">Ember<span>&amp;</span>Oak</a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#about">About</a>
+        <a href="#menu">Menu</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#location">Location</a>
+      </nav>
+      <div class="nav-cta">
+        <button class="btn btn-primary" data-reserve>Book a Table</button>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="home">
+    <div class="hero-bg">
+      <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1920&q=85" alt="Flame-grilled gourmet burger" />
+    </div>
+    <div class="container">
+      <div class="hero-content">
+        <span class="eyebrow">Premium Burger House · Est. 2014</span>
+        <h1>Where Fire Meets <span class="glow">Flavor</span></h1>
+        <p>Dry-aged beef, flame-grilled over oak, and stacked with house-made everything. Ember &amp; Oak is the burger, reimagined.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-reserve>Reserve a Table</button>
+          <a href="#menu" class="btn btn-ghost">Explore the Menu</a>
+        </div>
+        <div class="hero-meta">
+          <div class="stat"><div class="num">4.9★</div><div class="label">2,400+ Reviews</div></div>
+          <div class="stat"><div class="num">28-Day</div><div class="label">Dry-Aged Beef</div></div>
+          <div class="stat"><div class="num">100%</div><div class="label">House-Made</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ABOUT ===== -->
+  <section class="section" id="about">
+    <div class="container about-grid">
+      <div class="about-imgs reveal">
+        <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80" alt="Warm modern interior of Ember & Oak" />
+        <div class="badge"><b>10 yrs</b><small>of perfecting the patty</small></div>
+      </div>
+      <div class="about-text reveal">
+        <span class="eyebrow">Our Story</span>
+        <h2>Crafted Over Open Flame, Served With Soul</h2>
+        <p>What started as a single charcoal grill and an obsession with the perfect sear has grown into the city's most-loved burger house. We grind our beef fresh daily, bake our brioche before sunrise, and grill everything over real oak embers.</p>
+        <p>No shortcuts. No freezers. Just bold, honest food in a warm room that feels like home.</p>
+        <div class="about-features">
+          <div class="feature"><div class="ic">🔥</div><div><h4>Oak-Fired Grill</h4><p>Real embers, real smoke.</p></div></div>
+          <div class="feature"><div class="ic">🥩</div><div><h4>28-Day Dry-Aged</h4><p>Deep, beefy flavor.</p></div></div>
+          <div class="feature"><div class="ic">🌾</div><div><h4>Baked Daily</h4><p>Brioche from scratch.</p></div></div>
+          <div class="feature"><div class="ic">🌱</div><div><h4>Locally Sourced</h4><p>From farms we trust.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MENU ===== -->
+  <section class="section menu" id="menu">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Menu Highlights</span>
+        <h2>The Burgers That Built Us</h2>
+        <p>A few of our most-ordered creations. The full menu — sides, shakes, and seasonal specials — awaits you at the table.</p>
+      </div>
+      <div class="menu-grid">
+
+        <article class="dish reveal">
+          <div class="dish-img"><span class="dish-tag">Signature</span><img src="https://images.unsplash.com/photo-1571091718767-18b5b1457add?auto=format&fit=crop&w=700&q=80" alt="The Ember classic burger" /></div>
+          <div class="dish-body">
+            <div class="row"><h3>The Ember</h3><span class="price">$16</span></div>
+            <p>Dry-aged beef, smoked cheddar, caramelized onion, ember aioli, toasted brioche.</p>
+          </div>
+        </article>
+
+        <article class="dish reveal">
+          <div class="dish-img"><span class="dish-tag">Fan Favorite</span><img src="https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?auto=format&fit=crop&w=700&q=80" alt="Smokehouse bacon burger" /></div>
+          <div class="dish-body">
+            <div class="row"><h3>Smokehouse</h3><span class="price">$18</span></div>
+            <p>Double patty, applewood bacon, aged gouda, bourbon BBQ, crispy onion straws.</p>
+          </div>
+        </article>
+
+        <article class="dish reveal">
+          <div class="dish-img"><span class="dish-tag">Spicy</span><img src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=700&q=80" alt="Inferno jalapeño burger" /></div>
+          <div class="dish-body">
+            <div class="row"><h3>The Inferno</h3><span class="price">$17</span></div>
+            <p>Chili-glazed beef, pepper jack, charred jalapeño, chipotle mayo, fresh slaw.</p>
+          </div>
+        </article>
+
+        <article class="dish reveal">
+          <div class="dish-img"><span class="dish-tag">Premium</span><img src="https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=700&q=80" alt="Truffle gold burger" /></div>
+          <div class="dish-body">
+            <div class="row"><h3>The Gold</h3><span class="price">$24</span></div>
+            <p>Wagyu blend, black truffle aioli, melted brie, arugula, fig jam, pretzel bun.</p>
+          </div>
+        </article>
+
+        <article class="dish reveal">
+          <div class="dish-img"><span class="dish-tag">Plant-Based</span><img src="https://images.unsplash.com/photo-1520072959219-c595dc870360?auto=format&fit=crop&w=700&q=80" alt="Garden plant-based burger" /></div>
+          <div class="dish-body">
+            <div class="row"><h3>The Garden</h3><span class="price">$15</span></div>
+            <p>House black-bean &amp; beet patty, avocado, smoked tomato, herb aioli, sprout slaw.</p>
+          </div>
+        </article>
+
+        <article class="dish reveal">
+          <div class="dish-img"><span class="dish-tag">Loaded</span><img src="https://images.unsplash.com/photo-1551782450-a2132b4ba21d?auto=format&fit=crop&w=700&q=80" alt="The Stack triple burger" /></div>
+          <div class="dish-body">
+            <div class="row"><h3>The Stack</h3><span class="price">$21</span></div>
+            <p>Triple patty, triple cheese, pickles, special sauce — for the seriously hungry.</p>
+          </div>
+        </article>
+
+      </div>
+      <p class="menu-note reveal">Prices in USD. Sides, shakes &amp; dessert available in-house · Gluten-free buns on request.</p>
+    </div>
+  </section>
+
+  <!-- ===== REVIEWS ===== -->
+  <section class="section" id="reviews">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Loved By Locals</span>
+        <h2>What Our Guests Say</h2>
+        <p>Rated 4.9 / 5 across 2,400+ reviews. Here's a taste of the love.</p>
+      </div>
+      <div class="reviews-grid">
+
+        <div class="review reveal">
+          <div class="stars">★★★★★</div>
+          <p>"Hands down the best burger I've had in the city. The dry-aged patty actually tastes like steak. The room glows — perfect date-night spot."</p>
+          <div class="reviewer"><div class="avatar">MR</div><div class="who"><b>Maya Reyes</b><span>Local Guide · 4 days ago</span></div></div>
+        </div>
+
+        <div class="review reveal">
+          <div class="stars">★★★★★</div>
+          <p>"The Gold burger is worth every penny. Truffle, brie, fig jam — it sounds fancy but it just works. Service was warm and fast. We'll be back weekly."</p>
+          <div class="reviewer"><div class="avatar">JT</div><div class="who"><b>James Thornton</b><span>Verified Diner · 1 week ago</span></div></div>
+        </div>
+
+        <div class="review reveal">
+          <div class="stars">★★★★★</div>
+          <p>"Booked a table for my partner's birthday and they made it special. Cozy lighting, incredible food, and the Inferno had just the right kick. 10/10."</p>
+          <div class="reviewer"><div class="avatar">AC</div><div class="who"><b>Aisha Cole</b><span>Verified Diner · 2 weeks ago</span></div></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== LOCATION ===== -->
+  <section class="section location" id="location">
+    <div class="container loc-grid">
+      <div class="loc-info reveal">
+        <span class="eyebrow">Find Us</span>
+        <h2>Come Sit By the Fire</h2>
+        <ul class="loc-list">
+          <li><div class="ic">📍</div><div><b>Address</b><span>128 Oakwood Avenue, Downtown, NY 10013</span></div></li>
+          <li><div class="ic">🕑</div><div><b>Hours</b><span>Mon–Thu 12–10pm · Fri–Sat 12–11pm · Sun 1–9pm</span></div></li>
+          <li><div class="ic">📞</div><div><b>Reservations</b><span>(212) 555-0148 · book@emberandoak.com</span></div></li>
+        </ul>
+        <button class="btn btn-primary" data-reserve>Reserve a Table</button>
+      </div>
+      <div class="map-wrap reveal">
+        <iframe
+          title="Ember & Oak location map"
+          src="https://www.google.com/maps?q=128+Oakwood+Avenue+New+York&output=embed"
+          loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== RESERVATION CTA ===== -->
+  <section class="reserve-cta" id="reserve">
+    <div class="cta-bg"><img src="https://images.unsplash.com/photo-1606131731446-5568d87113aa?auto=format&fit=crop&w=1920&q=80" alt="Burger and fries on a dark table" /></div>
+    <div class="container">
+      <div class="reveal">
+        <span class="eyebrow">Your Table Is Waiting</span>
+        <h2>Reserve Your Spot at Ember &amp; Oak</h2>
+        <p>Walk-ins are welcome, but the best seats fill fast. Book ahead and we'll have the grill fired up for you.</p>
+        <button class="btn btn-primary" data-reserve>Book a Table Now</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site">
+    <div class="container">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a href="#home" class="logo">Ember<span>&amp;</span>Oak</a>
+          <p>Premium, flame-grilled burgers made from scratch since 2014. Fire, flavor, and a room that feels like home.</p>
+        </div>
+        <div class="foot-col">
+          <h5>Visit</h5>
+          <a href="#about">About Us</a>
+          <a href="#menu">Menu</a>
+          <a href="#location">Location &amp; Hours</a>
+          <a href="#reserve">Reservations</a>
+        </div>
+        <div class="foot-col">
+          <h5>Connect</h5>
+          <a href="#">Instagram</a>
+          <a href="#">Facebook</a>
+          <a href="#">TikTok</a>
+          <a href="mailto:book@emberandoak.com">Email Us</a>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© 2026 Ember &amp; Oak Burger House. All rights reserved.</span>
+        <span>128 Oakwood Avenue · (212) 555-0148</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== RESERVATION MODAL ===== -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+      <div id="modalForm">
+        <h3 id="modalTitle">Book a Table</h3>
+        <p class="sub">Tell us when you're coming — we'll take care of the rest.</p>
+        <form id="reserveForm">
+          <div class="field">
+            <label for="rName">Full Name</label>
+            <input type="text" id="rName" required placeholder="Your name" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="rDate">Date</label>
+              <input type="date" id="rDate" required />
+            </div>
+            <div class="field">
+              <label for="rTime">Time</label>
+              <input type="time" id="rTime" required value="19:00" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="rGuests">Guests</label>
+              <select id="rGuests">
+                <option>1</option><option>2</option><option selected>3</option><option>4</option>
+                <option>5</option><option>6</option><option>7</option><option>8+</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rPhone">Phone</label>
+              <input type="tel" id="rPhone" required placeholder="(212) 555-0148" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Confirm Reservation</button>
+        </form>
+      </div>
+      <div class="modal-success" id="modalSuccess" style="display:none;">
+        <div class="check">✓</div>
+        <h3>You're Booked!</h3>
+        <p class="sub" id="successMsg">We've reserved your table. A confirmation will be sent shortly.</p>
+        <button class="btn btn-primary" id="successClose" style="width:100%;justify-content:center;">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Sticky nav background on scroll ---
+    const nav = document.getElementById('nav');
+    const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 30);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    // --- Mobile menu ---
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+    menuToggle.addEventListener('click', () => navLinks.classList.toggle('show'));
+    navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('show')));
+
+    // --- Reveal on scroll ---
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // --- Reservation modal ---
+    const modal = document.getElementById('modal');
+    const openModal = () => { modal.classList.add('open'); document.body.style.overflow = 'hidden'; };
+    const closeModal = () => {
+      modal.classList.remove('open'); document.body.style.overflow = '';
+      // reset to form view for next open
+      document.getElementById('modalForm').style.display = '';
+      document.getElementById('modalSuccess').style.display = 'none';
+    };
+    document.querySelectorAll('[data-reserve]').forEach(b => b.addEventListener('click', openModal));
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('successClose').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+
+    // Set the date field's minimum to today
+    const dateInput = document.getElementById('rDate');
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.min = today; dateInput.value = today;
+
+    // --- Handle reservation submit (front-end demo — no backend) ---
+    document.getElementById('reserveForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('rName').value.trim();
+      const date = document.getElementById('rDate').value;
+      const time = document.getElementById('rTime').value;
+      const guests = document.getElementById('rGuests').value;
+      const pretty = new Date(date + 'T' + time).toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' });
+      document.getElementById('successMsg').textContent =
+        `Thanks, ${name}! A table for ${guests} is reserved for ${pretty} at ${time}. We'll text a confirmation shortly.`;
+      document.getElementById('modalForm').style.display = 'none';
+      document.getElementById('modalSuccess').style.display = '';
+    });
+  </script>
+</body>
+</html>
